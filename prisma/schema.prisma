@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ===================== ENUMS =====================
+
+enum BlockStatus {
+  confirmed
+  pending
+  rejected
+}
+
+enum TransactionStatus {
+  success
+  pending
+  failed
+}
+
+enum SupplyChainAction {
+  HARVEST
+  PROCESS
+  PACKAGE
+  TRANSPORT
+  STORE
+  QUALITY_CHECK
+  CERTIFY
+  DELIVER
+  RETAIL
+}
+
+enum ProductCategory {
+  RICE
+  COFFEE
+  TEA
+  FRUIT
+  VEGETABLE
+  SEAFOOD
+  LIVESTOCK
+  DAIRY
+}
+
+enum ValidatorStatus {
+  active
+  inactive
+  slashed
+}
+// ===================== BLOCKCHAIN MODELS =====================
+
+model Validator {
+  id              String          @id @default(uuid())
+  validatorCode   String          @unique
+  name            String
+  address         String
+  stake           Int
+  blocksValidated Int             @default(0)
+  uptime          Float           @default(100)
+  reputation      Int             @default(0)
+  status          ValidatorStatus @default(active)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  blocks Block[]
+
+  @@map("validators")
+}
+
+model Block {
+  id              String      @id @default(uuid())
+  index           Int         @unique
+  timestamp       DateTime
+  hash            String      @unique
+  previousHash    String
+  nonce           Int
+  validatorId     String?
+  validator       Validator?  @relation(fields: [validatorId], references: [id])
+  transactionCount Int        @default(0)
+  merkleRoot      String
+  status          BlockStatus @default(confirmed)
+  size            Int
+  gasUsed         Int
+  gasLimit        Int
+  createdAt       DateTime    @default(now())
+
+  transactions Transaction[]
+
+  @@map("blocks")
+}
+
+model Transaction {
+  id            String            @id
+  blockId       String?
+  block         Block?            @relation(fields: [blockId], references: [id])
+  blockIndex    Int
+  timestamp     DateTime
+  fromAddress   String
+  toAddress     String
+  productId     String?
+  product       Product?          @relation(fields: [productId], references: [id])
+  action        SupplyChainAction
+  data          Json
+  hash          String            @unique
+  status        TransactionStatus @default(success)
+  signature     String
+  fee           Float             @default(0)
+  createdAt     DateTime          @default(now())
+
+  @@map("transactions")
+}
+
+model Product {
+  id                 String              @id
+  name               String
+  category           ProductCategory
+  origin             String
+  farmName           String
+  farmerId           String
+  harvestDate        DateTime
+  currentStatus      SupplyChainAction
+  totalTransactions  Int                 @default(0)
+  qualityScore       Int                 @default(0)
+  certifications     String[]
+  blockchainHash     String              @unique
+  currentHolder      String
+  estimatedDelivery  DateTime?
+  imageUrl           String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  transactions       Transaction[]
+  supplyChain        SupplyChainEvent[]
+
+  @@map("products")
+}
+
+model SupplyChainEvent {
+  id               String            @id @default(uuid())
+  productId        String
+  product          Product           @relation(fields: [productId], references: [id])
+  step             Int
+  action           SupplyChainAction
+  timestamp        DateTime
+  location         String
+  responsibleParty String
+  transactionHash  String
+  blockIndex       Int
+  verified         Boolean           @default(false)
+  notes            String?
+  temperature      Float?
+  humidity         Float?
+  createdAt        DateTime          @default(now())
+
+  @@map("supply_chain_events")
+}
+
+model BlockchainStats {
+  id                     String @id @default(uuid())
+  totalBlocks            Int    @default(0)
+  totalTransactions      Int    @default(0)
+  activeProducts         Int    @default(0)
+  verifiedCertifications Int    @default(0)
+  averageBlockTime       Float  @default(0)
+  networkHashRate        String @default("0 H/s")
+  pendingTransactions    Int    @default(0)
+  validatorsCount        Int    @default(0)
+  updatedAt              DateTime @updatedAt
+
+  @@map("blockchain_stats")
+}

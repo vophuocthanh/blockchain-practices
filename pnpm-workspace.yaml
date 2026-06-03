@@ -1,0 +1,10 @@
+allowBuilds:
+  '@prisma/engines': false
+  esbuild: true
+  msw: set this to true or false
+  prisma: false
+  sharp: false
+  unrs-resolver: false
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver

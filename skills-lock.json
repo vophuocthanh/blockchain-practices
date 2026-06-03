@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "nextjs-server-mastery": {
+      "source": "vophuocthanh/frontend-skills",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/nextjs-server-conversion-skills/SKILL.md",
+      "computedHash": "3260a6fa2b02f0b5d0d2b8612f450e351e8386ca60dd0477755d4835ded12130"
+    },
+    "react-client-mastery": {
+      "source": "vophuocthanh/frontend-skills",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/react-client-conversion-skills/SKILL.md",
+      "computedHash": "513f21f401e764f25ae93143e11c66b68792b30f16d431ad859c398a30babd19"
+    }
+  }
+}
