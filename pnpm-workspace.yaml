@@ -1,8 +1,11 @@
 allowBuilds:
   '@prisma/engines': false
   esbuild: true
+  keccak: true
   msw: set this to true or false
   prisma: false
+  protobufjs: true
+  secp256k1: true
   sharp: false
   unrs-resolver: false
 ignoredBuiltDependencies:

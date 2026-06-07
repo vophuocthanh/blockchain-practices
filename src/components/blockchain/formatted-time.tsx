@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 
 interface FormattedTimeProps {
   timestamp: number;
@@ -19,26 +19,26 @@ function formatRelative(timestamp: number): string {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
-export function FormattedTime({ timestamp, variant = 'datetime', className }: FormattedTimeProps) {
-  const [formatted, setFormatted] = useState<string>('');
+function formatTime(timestamp: number, variant: string): string {
+  switch (variant) {
+    case 'time':
+      return new Date(timestamp).toLocaleTimeString('vi-VN');
+    case 'datetime':
+      return new Date(timestamp).toLocaleString('vi-VN');
+    case 'date':
+      return new Date(timestamp).toLocaleDateString('vi-VN');
+    case 'relative':
+      return formatRelative(timestamp);
+    default:
+      return '';
+  }
+}
 
-  useEffect(() => {
-    switch (variant) {
-      case 'time':
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setFormatted(new Date(timestamp).toLocaleTimeString('vi-VN'));
-        break;
-      case 'datetime':
-        setFormatted(new Date(timestamp).toLocaleString('vi-VN'));
-        break;
-      case 'date':
-        setFormatted(new Date(timestamp).toLocaleDateString('vi-VN'));
-        break;
-      case 'relative':
-        setFormatted(formatRelative(timestamp));
-        break;
-    }
-  }, [timestamp, variant]);
+export function FormattedTime({ timestamp, variant = 'datetime', className }: FormattedTimeProps) {
+  const formatted = useMemo(
+    () => formatTime(timestamp, variant),
+    [timestamp, variant]
+  );
 
   if (!formatted) {
     return <span className={className} suppressHydrationWarning>---</span>;

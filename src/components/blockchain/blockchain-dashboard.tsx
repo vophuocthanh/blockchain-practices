@@ -1,25 +1,47 @@
 'use client';
 
-import type { DashboardTab } from '@/types/blockchain';
 import { useBlockchainDashboard } from '@/hooks/use-blockchain-dashboard';
-import { BlockchainStatCards } from './blockchain-stat-cards';
-import { BlockList } from './block-list';
-import { BlockDetail } from './block-detail';
-import { TransactionTable } from './transaction-table';
-import { TransactionDetail } from './transaction-detail';
-import { ProductList } from './product-list';
-import { ProductTraceability } from './product-traceability';
-import { ValidatorList } from './validator-list';
-import { FormattedTime } from './formatted-time';
 import { cn } from '@/lib/utils';
+import type { DashboardTab } from '@/types/blockchain';
 import {
-  LayoutDashboard,
   Blocks,
+  Bot,
+  FileCode,
   GitFork,
+  LayoutDashboard,
+  Leaf,
   Package,
   Shield,
-  Leaf,
 } from 'lucide-react';
+import { useSyncExternalStore } from 'react';
+import { AIAgent } from './ai-agent';
+import { BlockDetail } from './block-detail';
+import { BlockList } from './block-list';
+import { BlockchainStatCards } from './blockchain-stat-cards';
+import { FormattedTime } from './formatted-time';
+import { ProductList } from './product-list';
+import { ProductTraceability } from './product-traceability';
+import { SmartContractPanel } from './smart-contract-panel';
+import { TransactionDetail } from './transaction-detail';
+import { TransactionTable } from './transaction-table';
+import { ValidatorList } from './validator-list';
+import { WalletButton } from './wallet-button';
+
+let nowSnapshot = Date.now();
+
+function useNow(): number {
+  return useSyncExternalStore(
+    (onStoreChange) => {
+      const id = setInterval(() => {
+        nowSnapshot = Date.now();
+        onStoreChange();
+      }, 1000);
+      return () => clearInterval(id);
+    },
+    () => nowSnapshot,
+    () => 0
+  );
+}
 
 const TABS: { key: DashboardTab; label: string; icon: typeof LayoutDashboard }[] = [
   { key: 'overview', label: 'Tổng Quan', icon: LayoutDashboard },
@@ -27,6 +49,8 @@ const TABS: { key: DashboardTab; label: string; icon: typeof LayoutDashboard }[]
   { key: 'transactions', label: 'Giao Dịch', icon: GitFork },
   { key: 'products', label: 'Sản Phẩm', icon: Package },
   { key: 'validators', label: 'Validators', icon: Shield },
+  { key: 'smart-contracts', label: 'Contracts', icon: FileCode },
+  { key: 'ai-agent', label: 'AI Agent', icon: Bot },
 ];
 
 export function BlockchainDashboard() {
@@ -116,6 +140,10 @@ export function BlockchainDashboard() {
         return <ProductList products={products} onSelectProduct={handleSelectProduct} />;
       case 'validators':
         return <ValidatorList validators={validators} />;
+      case 'ai-agent':
+        return <AIAgent />;
+      case 'smart-contracts':
+        return <SmartContractPanel />;
     }
   };
 
@@ -160,6 +188,7 @@ export function BlockchainDashboard() {
 }
 
 function Header() {
+  const now = useNow();
   return (
     <header className="relative overflow-hidden">
       {/* Glass light streaks */}
@@ -171,7 +200,7 @@ function Header() {
       <div className="relative mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-lg shadow-emerald-500/20">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-linear-to-br from-emerald-400 to-emerald-600 shadow-lg shadow-emerald-500/20">
               <Leaf className="size-5 text-white" />
             </div>
             <div>
@@ -179,8 +208,12 @@ function Header() {
               <p className="text-xs text-zinc-500">Nền tảng truy xuất nguồn gốc nông sản minh bạch</p>
             </div>
           </div>
-
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
+            <FormattedTime
+              timestamp={now}
+              variant="datetime"
+              className="hidden sm:block text-xs text-zinc-500 font-mono"
+            />
             <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-3 py-1.5">
               <div className="size-2 rounded-full bg-emerald-400 animate-pulse shadow-lg shadow-emerald-400/50" />
               <span className="text-xs font-medium text-emerald-400">Mạng Lưới Hoạt Động</span>
@@ -189,6 +222,7 @@ function Header() {
               <span className="text-xs text-zinc-400">Block:</span>
               <span className="text-xs font-mono font-semibold text-white">#1,050</span>
             </div>
+            <WalletButton />
           </div>
         </div>
       </div>

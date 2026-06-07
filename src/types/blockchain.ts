@@ -122,7 +122,7 @@ export interface Validator {
   status: 'active' | 'inactive' | 'slashed';
 }
 
-export type DashboardTab = 'overview' | 'blocks' | 'transactions' | 'products' | 'validators';
+export type DashboardTab = 'overview' | 'blocks' | 'transactions' | 'products' | 'validators' | 'ai-agent' | 'smart-contracts';
 
 export type RequestState<T> =
   | { status: 'idle' }
